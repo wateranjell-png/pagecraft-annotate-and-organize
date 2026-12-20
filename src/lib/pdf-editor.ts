@@ -29,7 +29,7 @@ export function samplePages(): EditorPage[] {
     const p=blankPage(); const c=document.createElement('canvas'); c.width=1190;c.height=1684;const x=c.getContext('2d')!;x.scale(2,2);
     x.fillStyle='#fff';x.fillRect(0,0,595,842);
     const text=(s:string,a:number,b:number,size=10,color='#596174',bold=false)=>{x.fillStyle=color;x.font=`${bold?'600':'400'} ${size}px "Noto Sans JP", sans-serif`;x.fillText(s,a,b);};
-    x.fillStyle='#3155d9';x.fillRect(48,46,24,5);text('BUSINESS PLAN 2025',82,52,9,'#3155d9',true);text('FOLIO / SAMPLE DOCUMENT',385,52,7,'#9097a8');
+    x.fillStyle='#3155d9';x.fillRect(48,46,24,5);text('BUSINESS PLAN 2025',82,52,9,'#3155d9',true);text('PDFどうにかしろ / サンプル',385,52,7,'#9097a8');
     text(i===0?'2025年度':`0${i+1}`,48,112,17,'#3155d9',true);text(i===0?'事業計画書':title,48,151,32,'#252d40',true);
     text('未来をつくる、一歩先のビジネスへ。',49,180,11,'#7d8494');
     x.strokeStyle='#e6e8ef';x.beginPath();x.moveTo(48,208);x.lineTo(547,208);x.stroke();

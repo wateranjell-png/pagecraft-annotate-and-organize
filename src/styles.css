@@ -157,7 +157,7 @@
   }
 }
 
-/* folio: calm, precise document workspace */
+/* PDFどうにかしろ: document workspace */
 :root {
  --background: oklch(.985 .003 260); --foreground: oklch(.29 .025 265);
  --card: oklch(1 0 0); --card-foreground: var(--foreground);
@@ -225,3 +225,14 @@ body {font-size:14px;letter-spacing:0;}
 .doc-tab-add:hover {background:var(--soft-primary);color:var(--primary);}
 @media(max-width:900px) {.file-actions .secondary-button {width:36px;font-size:0;padding:0;gap:0;}.doc-tab {max-width:170px;}}
 @media(max-width:650px) {.doc-tabs {padding-top:8px;}.doc-tab {max-width:120px;}.doc-tab>button[role=tab] {font-size:11px;padding-left:7px;gap:4px;}.doc-tab small {display:none;}.doc-tab-add {width:24px;}}
+
+/* Pedifu: a small companion, leaving the document centre stage. */
+.app-header .brand {font-family:"Noto Sans JP",sans-serif;font-size:19px;letter-spacing:-.5px;gap:8px;min-width:0;flex-shrink:0;}
+.brand-mascot {width:40px;height:40px;object-fit:contain;flex-shrink:0;border-radius:8px;}
+.brand-name {white-space:nowrap;font-weight:800;}
+.mascot-intro {display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:16px;background:var(--secondary);border:1px solid var(--border);border-radius:12px;padding:12px;}
+.mascot-intro img {width:112px;height:112px;object-fit:contain;border-radius:10px;}
+.mascot-intro strong {display:block;font-size:17px;color:var(--foreground);margin-bottom:5px;}
+.mascot-intro span {font-size:13px;color:var(--foreground);font-weight:600;}
+.mascot-intro p {font-size:12px;color:var(--muted-foreground);line-height:1.8;margin-top:7px;}
+@media(max-width:650px) {.app-header .brand {font-size:16px;gap:6px;}.brand-mascot {width:32px;height:32px;}.app-header .app-tagline {display:none;}.app-header {gap:8px;}.mascot-intro {grid-template-columns:80px minmax(0,1fr);gap:10px;}.mascot-intro img {width:80px;height:80px;}}
