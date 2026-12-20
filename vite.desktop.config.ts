@@ -5,7 +5,8 @@ export default defineConfig({
   nitro: false,
   tanstackStart: {
     server: { entry: 'server' },
-    spa: { enabled: true, prerender: { outputPath: '/index.html' } },
+    pages: [{ path: '/' }],
+    prerender: { enabled: true, autoStaticPathsDiscovery: false },
     sitemap: { enabled: false },
   },
   vite: {
