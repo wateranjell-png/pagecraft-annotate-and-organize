@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep PDF processing in browser-safe helpers in src/lib/pdf-editor.ts and the client-only editor in src/components/pdf-editor.tsx; documents stay in the current session rather than being uploaded.
+- Load PDF.js dynamically after hydration and use its package-matched worker, because its browser globals are not SSR-safe.
