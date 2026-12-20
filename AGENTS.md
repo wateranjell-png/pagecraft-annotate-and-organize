@@ -35,3 +35,5 @@ use the editor.
 - Save to disk through the File System Access API helpers in src/lib/pdf-editor.ts and fall back to a named download when a picker is missing or blocked, because Safari, Firefox and embedded previews cannot write to files.
 - Keep the web build unchanged and package the existing TanStack router as a static SPA with vite.desktop.config.ts for Tauri; bundle PDF/OCR resources because desktop use must not depend on a network.
 - Desktop file access uses opaque tokens registered only by native file dialogs in src-tauri; never accept arbitrary paths from JavaScript because the editor must only write to user-selected files.
+- Saved PDFs carry the writing and the untouched pages as two attachments, written and read only in src/lib/pdf-editor.ts, because reopening must restore editable writing while other viewers still show the flattened page.
+- The page view is a native scroll container with a CSS-scaled page, not a pan/zoom library, because real scrollbars and cursor-anchored Ctrl+scroll zoom depend on scroll offsets.

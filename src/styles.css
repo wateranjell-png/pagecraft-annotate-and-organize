@@ -157,7 +157,7 @@
   }
 }
 
-/* PDFどうにかしろ: document workspace */
+/* ぺでぃふ君: document workspace */
 :root {
  --background: oklch(.985 .003 260); --foreground: oklch(.29 .025 265);
  --card: oklch(1 0 0); --card-foreground: var(--foreground);
@@ -236,3 +236,25 @@ body {font-size:14px;letter-spacing:0;}
 .mascot-intro span {font-size:13px;color:var(--foreground);font-weight:600;}
 .mascot-intro p {font-size:12px;color:var(--muted-foreground);line-height:1.8;margin-top:7px;}
 @media(max-width:650px) {.app-header .brand {font-size:16px;gap:6px;}.brand-mascot {width:32px;height:32px;}.app-header .app-tagline {display:none;}.app-header {gap:8px;}.mascot-intro {grid-template-columns:80px minmax(0,1fr);gap:10px;}.mascot-intro img {width:80px;height:80px;}}
+
+/* Scrollable page view: real scrollbars in both directions, scaled page inside */
+.canvas-viewport {display:grid;overflow:scroll;overscroll-behavior:contain;outline-offset:-2px;}
+.canvas-viewport.panning {cursor:grab;touch-action:none;}
+.canvas-viewport.panning:active {cursor:grabbing;}
+.canvas-stage {display:flex;padding:24px;box-sizing:border-box;}
+.paper-sizer {margin:auto;flex-shrink:0;}
+.pdf-paper {transform-origin:0 0;}
+.canvas-viewport::-webkit-scrollbar {width:16px;height:16px;}
+.canvas-viewport::-webkit-scrollbar-track,.canvas-viewport::-webkit-scrollbar-corner {background:var(--secondary);}
+.canvas-viewport::-webkit-scrollbar-track:vertical {border-left:1px solid var(--border);}
+.canvas-viewport::-webkit-scrollbar-track:horizontal {border-top:1px solid var(--border);}
+.canvas-viewport::-webkit-scrollbar-thumb {background:color-mix(in oklch,var(--muted-foreground) 60%,transparent);border-radius:8px;border:4px solid var(--secondary);min-height:40px;min-width:40px;}
+.canvas-viewport::-webkit-scrollbar-thumb:hover {background:var(--muted-foreground);}
+@supports not selector(::-webkit-scrollbar) {.canvas-viewport {scrollbar-color:var(--muted-foreground) var(--secondary);}}
+.shape-annotation {display:block;overflow:visible;}
+.shape-options {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.shape-options button {flex-direction:column;justify-content:center;font-size:12px;padding:9px 4px;gap:5px;min-height:58px;}
+.shape-options button.active {border-color:var(--primary);font-weight:600;}
+.ocr-actions {flex-wrap:wrap;}
+.snap-toggle {display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;}
+.snap-toggle input {width:16px;height:16px;accent-color:var(--primary);}

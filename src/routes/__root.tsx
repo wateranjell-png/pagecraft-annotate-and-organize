@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PDFどうにかしろ — PDFエディタ" },
+      { title: "ぺでぃふ君 — PDFエディタ" },
       { name: "description", content: "PDFを、もっと自由に。日本語のPDF編集・整理ツール。" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "PDFどうにかしろ — PDFエディタ" },
+      { property: "og:title", content: "ぺでぃふ君 — PDFエディタ" },
       { property: "og:description", content: "PDFを、もっと自由に。日本語のPDF編集・整理ツール。" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
