@@ -14,6 +14,9 @@ export function movePage(pages: EditorPage[], from: number, to: number) {
   const next = [...pages]; const [p] = next.splice(from, 1); if(p) next.splice(to, 0, p); return next;
 }
 export function deletePage(pages: EditorPage[], id: string) { return pages.length > 1 ? pages.filter(p => p.id !== id) : pages; }
+// A pasted page is a separate copy, so editing it never changes the page it came from.
+export function clonePage(p: EditorPage): EditorPage { return {...p, id: crypto.randomUUID(), annotations: p.annotations.map(a => ({...a, id: crypto.randomUUID()}))}; }
+export function insertPages(pages: EditorPage[], at: number, items: EditorPage[]) { const i = Math.max(0, Math.min(pages.length, at)); return [...pages.slice(0, i), ...items, ...pages.slice(i)]; }
 export function rotatePage(p: EditorPage): EditorPage { return {...p, rotation: (p.rotation + 90) % 360}; }
 export const palette = ['#3155d9', '#303747', '#ef6262', '#e6b842', '#5baf91', '#ae85dd'];
 export function blankPage(): EditorPage {
@@ -85,3 +88,22 @@ export async function exportPdf(pages: EditorPage[]) {
 export async function deliverFile(blob:Blob,name:string){const file=new File([blob],name,{type:blob.type});if(matchMedia('(pointer: coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return;}catch(e){if((e as DOMException).name==='AbortError')return;}}
  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
+// Saving straight to a file on disk needs the File System Access API (desktop Chrome and Edge, top-level pages only).
+export type SaveHandle = {name: string; getFile(): Promise<File>; createWritable(): Promise<{write(data: Blob): Promise<void>; close(): Promise<void>}>; requestPermission?(options: {mode: 'readwrite'}): Promise<string>};
+type Pickers = {showOpenFilePicker?: (options: object) => Promise<SaveHandle[]>; showSaveFilePicker?: (options: object) => Promise<SaveHandle>};
+const pdfTypes = [{description: 'PDFファイル', accept: {'application/pdf': ['.pdf']}}];
+const cancelled = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
+/** null: the browser has no picker, use a file input. Empty list: the user cancelled. */
+export async function pickPdfFiles(): Promise<{file: File; handle: SaveHandle}[] | null> {
+  const w = window as unknown as Pickers; if (!w.showOpenFilePicker) return null;
+  try { const handles = await w.showOpenFilePicker({multiple: true, types: pdfTypes}); return await Promise.all(handles.map(async handle => ({file: await handle.getFile(), handle}))); }
+  catch (e) { return cancelled(e) ? [] : null; }
+}
+/** undefined: the browser has no picker, download instead. null: the user cancelled. */
+export async function pickSaveTarget(name: string): Promise<SaveHandle | null | undefined> {
+  const w = window as unknown as Pickers; if (!w.showSaveFilePicker) return undefined;
+  try { return await w.showSaveFilePicker({suggestedName: name, types: pdfTypes}); }
+  catch (e) { return cancelled(e) ? null : undefined; }
+}
+export async function allowWrite(handle: SaveHandle) { try { return !handle.requestPermission || await handle.requestPermission({mode: 'readwrite'}) === 'granted'; } catch { return false; } }
+export async function writeFile(handle: SaveHandle, blob: Blob) { const out = await handle.createWritable(); await out.write(blob); await out.close(); }

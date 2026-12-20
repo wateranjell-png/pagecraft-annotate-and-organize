@@ -32,3 +32,4 @@ use the editor.
 ## Application architecture
 - Keep PDF processing in browser-safe helpers in src/lib/pdf-editor.ts and the client-only editor in src/components/pdf-editor.tsx; documents stay in the current session rather than being uploaded.
 - Load PDF.js dynamically after hydration and use its package-matched worker, because its browser globals are not SSR-safe.
+- Save to disk through the File System Access API helpers in src/lib/pdf-editor.ts and fall back to a named download when a picker is missing or blocked, because Safari, Firefox and embedded previews cannot write to files.
