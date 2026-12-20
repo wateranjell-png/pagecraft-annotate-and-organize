@@ -33,3 +33,5 @@ use the editor.
 - Keep PDF processing in browser-safe helpers in src/lib/pdf-editor.ts and the client-only editor in src/components/pdf-editor.tsx; documents stay in the current session rather than being uploaded.
 - Load PDF.js dynamically after hydration and use its package-matched worker, because its browser globals are not SSR-safe.
 - Save to disk through the File System Access API helpers in src/lib/pdf-editor.ts and fall back to a named download when a picker is missing or blocked, because Safari, Firefox and embedded previews cannot write to files.
+- Keep the web build unchanged and package the existing TanStack router as a static SPA with vite.desktop.config.ts for Tauri; bundle PDF/OCR resources because desktop use must not depend on a network.
+- Desktop file access uses opaque tokens registered only by native file dialogs in src-tauri; never accept arbitrary paths from JavaScript because the editor must only write to user-selected files.

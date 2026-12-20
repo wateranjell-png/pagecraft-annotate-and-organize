@@ -1,4 +1,5 @@
 import { PDFDocument, degrees } from 'pdf-lib';
+import { desktopBuild, desktopOpen, desktopSaveTarget } from './desktop';
 
 export type Tool = 'select' | 'text' | 'highlight' | 'rectangle' | 'ellipse' | 'comment' | 'pen';
 // Only explicit controls change the scale. Scrolling pans instead.
@@ -52,7 +53,7 @@ export async function readPdf(file: File): Promise<{pages: EditorPage[]; outline
   const data = new Uint8Array(await file.arrayBuffer());
   const pdfjs = await import('pdfjs-dist');
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url'); pdfjs.GlobalWorkerOptions.workerSrc=worker.default;
-  const task = pdfjs.getDocument({data:data.slice(), cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/cmaps/', cMapPacked:true, standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/standard_fonts/'});
+  const task = pdfjs.getDocument({data:data.slice(), cMapUrl:desktopBuild?'/pdfjs/cmaps/':'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/cmaps/', cMapPacked:true, standardFontDataUrl:desktopBuild?'/pdfjs/standard_fonts/':'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/standard_fonts/', ...(desktopBuild?{wasmUrl:'/pdfjs/wasm/'}:{})});
   const pdf=await task.promise;
   const pages: EditorPage[]=[];
   try {
@@ -85,7 +86,7 @@ export async function exportPdf(pages: EditorPage[]) {
     else {const c=await paintPage(p);const image=await doc.embedPng(c.toDataURL());const out=doc.addPage([c.width/2,c.height/2]);out.drawImage(image,{x:0,y:0,width:c.width/2,height:c.height/2});}
   }return new Blob([new Uint8Array(await doc.save())],{type:'application/pdf'});
 }
-export async function deliverFile(blob:Blob,name:string){const file=new File([blob],name,{type:blob.type});if(matchMedia('(pointer: coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return;}catch(e){if((e as DOMException).name==='AbortError')return;}}
+export async function deliverFile(blob:Blob,name:string){if(desktopBuild){const target=await desktopSaveTarget(name);if(target)await writeFile(target,blob);return;}const file=new File([blob],name,{type:blob.type});if(matchMedia('(pointer: coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return;}catch(e){if((e as DOMException).name==='AbortError')return;}}
  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 // Saving straight to a file on disk needs the File System Access API (desktop Chrome and Edge, top-level pages only).
@@ -95,12 +96,14 @@ const pdfTypes = [{description: 'PDFファイル', accept: {'application/pdf': [
 const cancelled = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
 /** null: the browser has no picker, use a file input. Empty list: the user cancelled. */
 export async function pickPdfFiles(): Promise<{file: File; handle: SaveHandle}[] | null> {
+  if (desktopBuild) return desktopOpen();
   const w = window as unknown as Pickers; if (!w.showOpenFilePicker) return null;
   try { const handles = await w.showOpenFilePicker({multiple: true, types: pdfTypes}); return await Promise.all(handles.map(async handle => ({file: await handle.getFile(), handle}))); }
   catch (e) { return cancelled(e) ? [] : null; }
 }
 /** undefined: the browser has no picker, download instead. null: the user cancelled. */
 export async function pickSaveTarget(name: string): Promise<SaveHandle | null | undefined> {
+  if (desktopBuild) return desktopSaveTarget(name);
   const w = window as unknown as Pickers; if (!w.showSaveFilePicker) return undefined;
   try { return await w.showSaveFilePicker({suggestedName: name, types: pdfTypes}); }
   catch (e) { return cancelled(e) ? null : undefined; }
