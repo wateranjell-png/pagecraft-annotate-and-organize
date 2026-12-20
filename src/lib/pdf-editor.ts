@@ -1,6 +1,12 @@
 import { PDFDocument, degrees } from 'pdf-lib';
 
 export type Tool = 'select' | 'text' | 'highlight' | 'rectangle' | 'ellipse' | 'comment' | 'pen';
+// Only explicit controls change the scale. Scrolling pans instead.
+export const pdfViewGestures = {wheel: {disabled: true}, pinch: {disabled: true}, doubleClick: {disabled: true}, keyboard: {disabled: true}, trackPadPanning: {disabled: false, velocityDisabled: true}};
+export function zoomPercent(value: string | number, fallback = 100) {
+  const number = typeof value === 'string' && !value.trim() ? NaN : Number(value);
+  return Number.isFinite(number) ? Math.max(20, Math.min(300, Math.round(number))) : fallback;
+}
 export type Annotation = { id: string; type: Tool; x: number; y: number; w: number; h: number; text: string; color: string; size: number; opacity: number; font?: string; points?: {x:number;y:number}[] };
 export type EditorPage = { id: string; image: string; width: number; height: number; rotation: number; title: string; annotations: Annotation[]; source?: Uint8Array; sourceIndex?: number };
 export function movePage(pages: EditorPage[], from: number, to: number) {
